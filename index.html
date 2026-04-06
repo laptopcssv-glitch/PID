@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Simulación Control PID</title>
+<style>
+    body {
+        font-family: Arial;
+        text-align: center;
+        background: #f4f4f4;
+    }
+    h1 {
+        color: #333;
+    }
+    .container {
+        display: flex;
+        justify-content: center;
+        gap: 30px;
+    }
+    .controls {
+        background: white;
+        padding: 20px;
+        border-radius: 10px;
+        box-shadow: 0 0 10px rgba(0,0,0,0.2);
+    }
+    input {
+        width: 80px;
+        margin: 5px;
+    }
+    canvas {
+        background: white;
+        border: 1px solid black;
+    }
+</style>
+</head>
+<body>
+
+<h1>Simulación de Control PID</h1>
+
+<div class="container">
+    <div class="controls">
+        <h3>Parámetros</h3>
+
+        <label>Kp:</label><br>
+        <input type="number" id="kp" value="2"><br>
+
+        <label>Ki:</label><br>
+        <input type="number" id="ki" value="0.5"><br>
+
+        <label>Kd:</label><br>
+        <input type="number" id="kd" value="1"><br>
+
+        <label>Setpoint:</label><br>
+        <input type="number" id="setpoint" value="50"><br><br>
+
+        <button onclick="reset()">Reiniciar</button>
+    </div>
+
+    <canvas id="grafica" width="600" height="400"></canvas>
+</div>
+
+<script>
+let canvas = document.getElementById("grafica");
+let ctx = canvas.getContext("2d");
+
+let y = 0; 
+let integral = 0;
+let prevError = 0;
+
+let datos = [];
+
+function simular() {
+    let kp = parseFloat(document.getElementById("kp").value);
+    let ki = parseFloat(document.getElementById("ki").value);
+    let kd = parseFloat(document.getElementById("kd").value);
+    let setpoint = parseFloat(document.getElementById("setpoint").value);
+
+    let error = setpoint - y;
+
+    integral += error;
+    let derivada = error - prevError;
+
+    let u = kp * error + ki * integral + kd * derivada;
+
+   
+    y += u * 0.05;
+
+    prevError = error;
+
+    datos.push(y);
+    if (datos.length > 600) datos.shift();
+
+    dibujar(setpoint);
+
+    requestAnimationFrame(simular);
+}
+
+function dibujar(setpoint) {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+
+    ctx.beginPath();
+    ctx.strokeStyle = "red";
+    ctx.moveTo(0, canvas.height - setpoint * 3);
+    ctx.lineTo(canvas.width, canvas.height - setpoint * 3);
+    ctx.stroke();
+
+
+    ctx.beginPath();
+    ctx.strokeStyle = "blue";
+
+    datos.forEach((val, i) => {
+        let x = i;
+        let yCanvas = canvas.height - val * 3;
+
+        if (i === 0) ctx.moveTo(x, yCanvas);
+        else ctx.lineTo(x, yCanvas);
+    });
+
+    ctx.stroke();
+}
+
+function reset() {
+    y = 0;
+    integral = 0;
+    prevError = 0;
+    datos = [];
+}
+
+simular();
+</script>
+
+</body>
+</html>
